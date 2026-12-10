@@ -3,7 +3,8 @@
 Her hair is near-black (in night/tinted scenes dark blue/purple). Water, sky and land that
 leaked into the mask are lighter. Per frame at 480x270: shown = value < 235;
 light = shown & value > LIGHT. Writes mirror/leak_scan.csv with cut frame, segment,
-shown share, light share of the frame, and the widest light row."""
+shown share, light share of the frame, and the widest light row.
+Usage: python checks/leak_scan.py [VIDEO] [OUT.csv]   (default: the v1.0 her cut -> mirror/leak_scan.csv)"""
 import csv, subprocess, sys
 from pathlib import Path
 import cv2, numpy as np
@@ -15,10 +16,12 @@ idx = list(csv.DictReader(open(ROOT / "film/her_cut/index.csv")))
 seg_of = []
 for r in idx:
     seg_of += [int(r["seg"])] * int(r["frames"])
-p = subprocess.Popen([FFMPEG, "-v", "error", "-i", str(ROOT / "film/her_cut/Pocahontas_her_cut.mp4"),
+SRC = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "film/her_cut/Pocahontas_her_cut.mp4")
+DST = sys.argv[2] if len(sys.argv) > 2 else str(ROOT / "mirror/leak_scan.csv")
+p = subprocess.Popen([FFMPEG, "-v", "error", "-i", SRC,
                       "-vf", f"scale={W}:{H}:flags=area", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
                      stdout=subprocess.PIPE, bufsize=W * H * 3 * 32)
-w = csv.writer(open(ROOT / "mirror/leak_scan.csv", "w", newline=""))
+w = csv.writer(open(DST, "w", newline=""))
 w.writerow(["cut_frame", "seg", "shown", "light", "light_row_cov"])
 i = 0
 er = np.ones((5, 5), np.uint8)

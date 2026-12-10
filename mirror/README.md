@@ -158,6 +158,22 @@ python tools/render_her_cut.py --mode blend    --out mirror/out/Pocahontas_her_c
 
 Results are added below as each one finishes.
 
+### 5a. Too slow in parallel, so multiply and blend are derived instead
+
+With four renders running, each ran at about **1 fps**, roughly 11 h for the mirrored ones. `multiply` and `blend` depend only on the white composite C, so they don't need the source. `tools/derive_mirror.py` builds them from `frames_plain/` with a worker pool: `C·CF/255` and `(C+CF)/2`, the same formulas as `render_her_cut.render`. The multiply and blend renders were stopped at 3,067 frames each. `over` also needs the hair alpha, so it keeps rendering from source.
+
+### 5b. Plain render stopped on low memory, so the renderer is now resumable
+
+At about 02:50 the machine ran low on memory (2.5 GB free), and Claude Code's background-task reaper stopped the plain render at **26,870 / 44,703** frames, along with the derive step waiting on it. The `over` render (a detached process) kept running. This is the same memory pressure as phase 03 (film/README).
+
+`render_her_cut.py --resume` now encodes every segment whose frames are all already in `--frames` straight from disk, and re-renders only the rest. A segment cut off mid-write is incomplete, so it's re-rendered in full. Tested on 2 segments with one deleted frame: the complete segment was reused, the other re-rendered, and the decoded output was **frame-for-frame identical** (framemd5) to an uninterrupted run.
+
+Restart, once memory allows:
+```
+python tools/render_her_cut.py --mode plain --out mirror/out/Pocahontas_her_cut_v1.1_clean.mp4 --frames mirror/out/frames_plain --resume
+python tools/derive_mirror.py --workers 4
+```
+
 ## Open issues
 
 - Seg 682 f57–99 still has a water band attached to the hair on some frames (f75).

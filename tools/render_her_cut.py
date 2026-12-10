@@ -21,6 +21,7 @@ Usage:
   python tools/render_her_cut.py --mode over --segs 224,607 --cap 96 --out x.mp4
   --frames DIR   also save every output frame (PNG; --jpg for JPEG q95) as DIR/cNNNNNN.png
   --every N      with --frames, save only every Nth frame
+  --resume       after an interrupted run: reuse fully saved segments from --frames (step 5)
 """
 import argparse
 import csv
@@ -85,6 +86,9 @@ def main():
     ap.add_argument("--jpg", action="store_true")
     ap.add_argument("--every", type=int, default=1)
     ap.add_argument("--no-clean", action="store_true", help="skip film/cleanup.json (v1.0 masks)")
+    ap.add_argument("--resume", action="store_true",
+                    help="with --frames (PNG, every 1): segments whose frames are all saved are encoded "
+                         "from disk instead of re-rendered")
     a = ap.parse_args()
 
     shots = {int(r["seg"]): r for r in csv.DictReader(open(SHOTS))}
@@ -106,7 +110,22 @@ def main():
         d = SEGS / f"seg{seg:04d}"
         segrules = rules.get(seg, [])
         n0 = n
-        for idx, f, fr in seg_frames(shots[seg], a.cap):
+        row = shots[seg]
+        L = int(row["end_frame"]) - int(row["start_frame"]) + 1
+        if a.cap:
+            L = min(L, a.cap)
+        if a.resume and fdir and a.every == 1 and not a.jpg and \
+                all((fdir / f"c{i:06d}.png").exists() for i in range(n, n + L)):
+            # frames saved by an earlier, interrupted run: encode them as they are
+            for i in range(n, n + L):
+                last = cv2.imread(str(fdir / f"c{i:06d}.png"))
+                if last is None:
+                    sys.exit(f"unreadable saved frame c{i:06d}.png; delete it and rerun")
+                p.stdin.write(last.tobytes())
+            n += L
+            log.append({"seg": seg, "cut_start": n0, "frames": L, "cleaned": bool(segrules), "resumed": True})
+            continue
+        for idx, f, fr in seg_frames(row, a.cap):
             if fr is not None and f is not None:
                 m = cv2.imread(str(d / "masks" / f"f_{f:04d}.png"), cv2.IMREAD_GRAYSCALE)
                 if m is None:
