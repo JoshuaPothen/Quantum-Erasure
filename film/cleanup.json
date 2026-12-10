@@ -1,0 +1,128 @@
+{
+ "_doc": "Option 2 mask cleanup (tools/mask_cleanup.py, mirror/README.md step 2). Applied at render time; masks on disk are unchanged. Frames are 1-based within the segment.",
+ "682": [
+  {
+   "frames": [
+    38,
+    56
+   ],
+   "op": "blank",
+   "why": "Colors of the Wind swirl: SAM3 mask covers the whole frame (water, sky and her face). This is the 'horizon line' Peter saw"
+  },
+  {
+   "frames": [
+    57,
+    99
+   ],
+   "op": "components",
+   "min_share": 0.25,
+   "why": "horizontal water streaks as separate blobs under the hair"
+  }
+ ],
+ "232": [
+  {
+   "frames": [
+    1,
+    90
+   ],
+   "op": "dark",
+   "max_v": 15,
+   "open": 5,
+   "why": "Meeko on her head (f57-90) and waterfall spray (f42-54) inside her hair instance. Hair V~5, Meeko's tail V>=24"
+  },
+  {
+   "frames": [
+    1,
+    90
+   ],
+   "op": "components",
+   "min_share": 0.05,
+   "why": "Meeko's nose left as a small blob after the dark rule"
+  }
+ ],
+ "607": [
+  {
+   "frames": [
+    1,
+    30
+   ],
+   "op": "dark",
+   "max_v": 60,
+   "open": 5,
+   "why": "John Smith's helmet on her head inside the hair instance"
+  }
+ ],
+ "290": [
+  {
+   "frames": [
+    7,
+    8
+   ],
+   "op": "blank",
+   "why": "mask is only foliage, before she rises into frame"
+  }
+ ],
+ "292": [
+  {
+   "frames": [
+    26,
+    31
+   ],
+   "op": "dark",
+   "max_v": 25,
+   "open": 5,
+   "why": "Meeko's head and tail right of her face; his grey body goes, leaving the dark tail stripes as separate blobs"
+  },
+  {
+   "frames": [
+    26,
+    31
+   ],
+   "op": "components",
+   "min_share": 0.05,
+   "why": "drop the leftover tail-stripe blobs"
+  }
+ ],
+ "1161": [
+  {
+   "frames": [
+    1,
+    73
+   ],
+   "op": "bright",
+   "min_v": 45,
+   "why": "sunset dissolve: the near-black cliff under her face is in the mask; her tinted hair is red-brown (V>45)"
+  }
+ ],
+ "697": [
+  {
+   "frames": [
+    18,
+    30
+   ],
+   "op": "dark",
+   "max_v": 70,
+   "why": "eagle-to-face dissolve: the eagle's head is in the hair instance"
+  },
+  {
+   "frames": [
+    18,
+    30
+   ],
+   "op": "components",
+   "min_share": 0.05,
+   "why": "eagle-eye outline fragments left by the dark rule"
+  }
+ ],
+ "691": [
+  {
+   "frames": [
+    11,
+    30
+   ],
+   "op": "dark",
+   "max_v": 45,
+   "why": "underwater turmoil: lit water splashes in the mask"
+  }
+ ]
+}
