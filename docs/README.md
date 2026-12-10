@@ -26,6 +26,7 @@ Images live in `docs/img/`, named with the phase number as a prefix.
 | X02 | [SAM3 main + SAM2 fallback](X02_sam3_main_sam2_fallback.md) on daylight seg 224 | done |
 | 02 | Shot triage: superseded by 03's probe triage + identity classifier | superseded |
 | 03 | [**Full-film run**](../film/README.md): SAM3 instances + CLIP identity classifier (Pocahontas only) + SAM2 fallback, one folder per segment in `film/segments/`, final film in `film/final/` | done 2026-10-26: full film + her cut assembled |
+| 04 | [**Option 2: no horizon + reflection**](../mirror/README.md): leak cleanup (`film/cleanup.json`), cleaned her cut v1.1, and her hair mirrored upside down in three blend modes | in progress 2026-12-10 |
 
 ## Conventions
 

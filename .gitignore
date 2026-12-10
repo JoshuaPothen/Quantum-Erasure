@@ -8,3 +8,7 @@ film/work/
 film/probe/
 film/idtest/
 __pycache__/
+# Option 2 (mirror/): rendered frames and videos stay local
+mirror/out/
+mirror/samples/frames_*/
+mirror/*.log
